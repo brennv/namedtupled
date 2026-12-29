@@ -73,6 +73,20 @@ def test_namedtupled_json_array_file(datafiles):
     assert t[0].alist[0] != {'one': '1', 'a': 'A'}
 
 
+def test_json_filename():
+    path = os.path.join(FIXTURE_DIR, 'object.json')
+    result = namedtupled.json(path=path, name='Example')
+    assert result.baz.qux == 'quux'
+    assert type(result).__name__ == 'Example'
+
+
+def test_json_stream_stays_open():
+    with open(os.path.join(FIXTURE_DIR, 'object.json')) as stream:
+        result = namedtupled.json(path=stream)
+        assert not stream.closed
+    assert result.baz.qux == 'quux'
+
+
 def test_nametupled_json_error(data=json_object, path='foo.json'):
     with pytest.raises(ValueError) as e:
         namedtupled.json(data=data, path=path)

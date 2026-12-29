@@ -1,5 +1,6 @@
 from .namedtupled import mapper, namedtuple
 import yaml
+import io
 import json
 import os
 import getpass
@@ -16,7 +17,10 @@ def load_json(data=None, path=None, name='NT'):
     if data and not path:
         return mapper(json.loads(data), _nt_name=name)
     if path and not data:
-        return mapper(json.load(path), _nt_name=name)
+        if hasattr(path, 'read'):
+            return mapper(json.load(path), _nt_name=name)
+        with io.open(path, 'r', encoding='utf-8') as stream:
+            return mapper(json.load(stream), _nt_name=name)
     if data and path:
         raise ValueError('expected one source and received two')
 
